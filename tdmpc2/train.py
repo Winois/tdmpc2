@@ -46,15 +46,17 @@ def train(cfg: dict):
 	set_seed(cfg.seed)
 	print(colored('Work dir:', 'yellow', attrs=['bold']), cfg.work_dir)
 
-	trainer_cls = OfflineTrainer if cfg.multitask else OnlineTrainer
+	trainer_cls = OfflineTrainer if cfg.multitask else OnlineTrainer # 动态选择训练模式（多任务 离线/单任务 在线 为啥呀）
 	trainer = trainer_cls(
 		cfg=cfg,
 		env=make_env(cfg),
-		agent=TDMPC2(cfg),
+		agent=TDMPC2(cfg), # 创建 TDMPC2 智能体（包含世界模型、策略等）。
 		buffer=Buffer(cfg),
 		logger=Logger(cfg),
 	)
 	trainer.train()
+	# 调用 trainer.train()方法，启动核心的训练循环。
+	# 此时，控制权就移交给了你之前看到的 OfflineTrainer.train()或 OnlineTrainer.train()方法。
 	print('\nTraining completed successfully')
 
 

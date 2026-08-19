@@ -13,6 +13,14 @@ class TDMPC2:
 	Can be used for both single-task and multi-task experiments,
 	and supports both state and pixel observations.
 	"""
+	'''
+	这个 TDMPC2类是整个强化学习智能体的实现主体，它封装了：
+	世界模型：用于理解和预测环境动态的神经网络。
+	策略网络：用于直接输出动作的神经网络。
+	Q函数网络：用于评估状态-动作价值的神经网络。
+	优化器：用于更新上述网络的优化算法。
+	规划器：在潜在空间中进行在线轨迹优化的模块。
+	'''
 
 	def __init__(self, cfg):
 		self.cfg = cfg
@@ -81,6 +89,10 @@ class TDMPC2:
 		Returns:
 			torch.Tensor: Action to take in the environment.
 		"""
+		'''
+		act：智能体与外部环境交互的接口。
+		它接收当前观察（obs），通过编码器将其映射到潜在空间，然后根据配置决定是使用规划（self.plan）还是直接使用策略网络来产生动作。
+		'''
 		obs = obs.to(self.device, non_blocking=True).unsqueeze(0)
 		if task is not None:
 			task = torch.tensor([task], device=self.device)
@@ -116,6 +128,12 @@ class TDMPC2:
 		Returns:
 			torch.Tensor: Action to take in the environment.
 		"""		
+		'''
+		这是 TD-MPC2 算法“规划”特性的核心体现。
+		它在潜在空间中执行一种称为模型预测路径积分​ 的优化。
+		简单来说，它在世界模型“想象”出的多个未来轨迹中，通过随机采样和迭代优化，选择出预期累积奖励最高的一系列动作，并执行第一个。
+		这对应了论文中提到的“在线规划”。
+		'''
 		# Sample policy trajectories
 		if self.cfg.num_pi_trajs > 0:
 			pi_actions = torch.empty(self.cfg.horizon, self.cfg.num_pi_trajs, self.cfg.action_dim, device=self.device)

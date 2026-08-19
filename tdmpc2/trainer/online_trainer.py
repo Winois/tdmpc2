@@ -6,9 +6,18 @@ from tensordict.tensordict import TensorDict
 
 from trainer.base import Trainer
 
+'''
+OnlineTrainer：
+目标：从头开始训练一个解决特定任务的专家策略。这是一个更传统的强化学习流程。
+在论文中的位置：
+基线方法：在论文的实验中，像SHAC、PPO、SAC​ 等基线方法，本质上就是采用这种在线训练范式（尽管具体实现不同）。论文的Figure 5将它们与PWM进行对比。
+数据生成器：论文4.2节提到，用于预训练多任务世界模型的离线数据集，就是由3个随机种子的TD-MPC2在线运行生成的。这个“在线运行”很可能就是由 OnlineTrainer或类似模块完成的。
+对比实验：论文中将在线训练的单任务专家（SAC, DreamerV3）与PWM进行对比（Figure 6），以显示PWM在免交互情况下能达到接近在线专家的性能。
+'''
 
 class OnlineTrainer(Trainer):
 	"""Trainer class for single-task online TD-MPC2 training."""
+	"""从头开始训练一个解决特定任务的专家策略 是PWM论文中第二阶段（在线策略学习）所描述的过程。"""
 
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)

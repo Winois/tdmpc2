@@ -11,9 +11,16 @@ from tqdm import tqdm
 from common.buffer import Buffer
 from trainer.base import Trainer
 
+'''
+offline_trainer.py是PWM/TD-MPC2项目代码库中用于第一阶段多任务世界模型预训练的关键组件。
+它实现了完整的离线训练流水线：
+加载海量多任务离线数据 -> 训练一个通用的世界模型 -> 定期评估并保存模型。
+为后续高效的、基于世界模型的策略学习（PWM的核心贡献）奠定了基础。
+'''
 
 class OfflineTrainer(Trainer):
 	"""Trainer class for multi-task offline TD-MPC2 training."""
+	"""是PWM论文中第一阶段（预训练多任务世界模型）所描述的过程。"""
 
 	def __init__(self, *args, **kwargs):
 		super().__init__(*args, **kwargs)
